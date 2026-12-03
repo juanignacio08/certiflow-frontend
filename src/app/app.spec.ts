@@ -1,24 +1,27 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter([{ path: '**', children: [] }])],
     }).compileComponents();
   });
 
   it('should create the app', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render the CertiFlow landing page and Optimus UI button', async () => {
+  it('renderiza la cabecera con la navegación principal', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
+
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Tus certificados');
-    expect(compiled.querySelector('p-button button')?.textContent).toContain('Nueva emisión');
+    expect(compiled.textContent).toContain('CertiFlow');
+    expect(compiled.querySelector('nav')?.textContent).toContain('Plantillas');
+    expect(compiled.querySelector('a[href="/plantillas"]')).toBeTruthy();
   });
 });

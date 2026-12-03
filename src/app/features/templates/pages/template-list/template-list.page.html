@@ -1,0 +1,288 @@
+<section class="mx-auto max-w-7xl px-6 py-10 lg:px-10 lg:py-14">
+  <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p
+        class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-brand-700"
+      >
+        <span class="size-1.5 rounded-full bg-accent-500"></span>
+        Catálogo
+      </p>
+      <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Plantillas</h1>
+      <p class="mt-3 max-w-2xl text-slate-600">
+        Consulta las plantillas registradas y filtra por nombre o estado.
+      </p>
+    </div>
+    <div class="flex flex-col items-start gap-3 sm:items-end">
+      <p class="text-sm text-slate-500" aria-live="polite">
+        {{ store.totalElements() }}
+        {{ store.totalElements() === 1 ? 'plantilla registrada' : 'plantillas registradas' }}
+      </p>
+      <p-button label="Nueva plantilla" severity="primary" (onClick)="openCreate()" />
+    </div>
+  </header>
+
+  @if (uiState.lastCreatedName(); as createdName) {
+    <div class="mt-6">
+      <p-message severity="success">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p>La plantilla «{{ createdName }}» se creó correctamente.</p>
+          <p-button
+            label="Cerrar"
+            severity="success"
+            size="small"
+            [text]="true"
+            (onClick)="dismissCreated()"
+          />
+        </div>
+      </p-message>
+    </div>
+  }
+
+  <div class="mt-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="text-sm font-semibold text-slate-700">Filtros</p>
+      @if (store.hasFilters()) {
+        <p-button
+          label="Limpiar filtros"
+          severity="secondary"
+          size="small"
+          [text]="true"
+          (onClick)="store.clearFilters()"
+        />
+      }
+    </div>
+
+    <div
+      class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.9fr)_minmax(0,1.1fr)_minmax(0,0.9fr)]"
+    >
+      <div class="flex flex-col gap-2">
+        <label
+          for="template-name"
+          class="text-xs font-semibold uppercase tracking-wide text-slate-500"
+        >
+          Nombre
+        </label>
+        <p-iconfield>
+          <p-inputicon>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="size-4">
+              <circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.8" />
+              <path
+                d="m16 16 4 4"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+          </p-inputicon>
+          <input
+            pInputText
+            id="template-name"
+            type="search"
+            autocomplete="off"
+            maxlength="150"
+            placeholder="Ej. Diploma de egresados 2024"
+            [value]="store.nameInput()"
+            (input)="onNameInput($event)"
+          />
+        </p-iconfield>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label
+          for="template-status"
+          class="text-xs font-semibold uppercase tracking-wide text-slate-500"
+        >
+          Estado
+        </label>
+        <p-select
+          inputId="template-status"
+          [options]="statusOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="store.status()"
+          (ngModelChange)="onStatusChange($event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label
+          for="template-sort"
+          class="text-xs font-semibold uppercase tracking-wide text-slate-500"
+        >
+          Ordenar por
+        </label>
+        <p-select
+          inputId="template-sort"
+          [options]="sortOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="store.sort()"
+          (ngModelChange)="onSortChange($event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label
+          for="template-size"
+          class="text-xs font-semibold uppercase tracking-wide text-slate-500"
+        >
+          Tamaño
+        </label>
+        <p-select
+          inputId="template-size"
+          [options]="sizeOptions"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="store.size()"
+          (ngModelChange)="onSizeChange($event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+    </div>
+  </div>
+
+  @if (store.error(); as error) {
+    <div class="mt-6">
+      <p-message severity="error">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="font-semibold">No pudimos cargar las plantillas</p>
+            <p class="mt-1 text-sm">{{ error.message }}</p>
+          </div>
+          <p-button
+            label="Reintentar"
+            severity="danger"
+            size="small"
+            [text]="true"
+            (onClick)="store.reload()"
+          />
+        </div>
+      </p-message>
+    </div>
+  } @else if (store.isLoading() && store.templates().length === 0) {
+    <div class="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm" aria-busy="true">
+      <span class="sr-only">Cargando plantillas</span>
+      <div class="space-y-5">
+        @for (row of skeletonRows; track row) {
+          <div class="flex items-center gap-4">
+            <p-skeleton shape="circle" size="2.75rem" />
+            <div class="flex-1 space-y-2">
+              <p-skeleton width="35%" height="0.75rem" />
+              <p-skeleton width="65%" height="0.6rem" />
+            </div>
+            <p-skeleton width="5rem" height="1.5rem" borderRadius="999px" />
+            <p-skeleton width="6rem" height="0.75rem" />
+          </div>
+        }
+      </div>
+    </div>
+  } @else if (store.isEmpty()) {
+    <div
+      class="mt-6 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center"
+    >
+      <span
+        class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="size-6">
+          <path
+            d="M8 4h6l4 4v12H8z"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+          <path d="M14 4v4h4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          <path
+            d="M10.5 12h5M10.5 15.5h5"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </span>
+      <h2 class="mt-4 text-lg font-semibold text-slate-900">
+        {{ store.hasFilters() ? 'Sin resultados' : 'Aún no hay plantillas registradas' }}
+      </h2>
+      <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+        {{
+          store.hasFilters()
+            ? 'No encontramos plantillas que coincidan con los filtros aplicados. Prueba con otros criterios.'
+            : 'Cuando registres plantillas en CertiFlow aparecerán aquí, listas para configurar tus certificados.'
+        }}
+      </p>
+      @if (store.hasFilters()) {
+        <p-button
+          label="Limpiar filtros"
+          severity="secondary"
+          [outlined]="true"
+          class="mt-6 inline-flex"
+          (onClick)="store.clearFilters()"
+        />
+      }
+    </div>
+  } @else {
+    <div class="mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div class="overflow-x-auto">
+        <p-table
+          [value]="store.templates()"
+          [loading]="store.isLoading()"
+          [rowHover]="true"
+          dataKey="id"
+          [tableStyle]="{ 'min-width': '48rem' }"
+        >
+          <ng-template #header>
+            <tr>
+              <th scope="col" class="text-left">Plantilla</th>
+              <th scope="col" class="text-left">Estado</th>
+              <th scope="col" class="text-left">Creada</th>
+              <th scope="col" class="text-left">Actualizada</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-template>
+            <tr>
+              <td>
+                <p class="font-semibold text-slate-900">{{ template.name }}</p>
+                <p class="mt-1 max-w-xl text-sm text-slate-500">
+                  {{ template.description || 'Sin descripción' }}
+                </p>
+              </td>
+              <td>
+                <p-tag
+                  [value]="statusLabel(template.status)"
+                  [severity]="statusSeverity(template.status)"
+                  [rounded]="true"
+                />
+              </td>
+              <td class="whitespace-nowrap text-sm text-slate-600">
+                {{ template.createdAt | date: 'd MMM y' }}
+              </td>
+              <td class="whitespace-nowrap text-sm text-slate-600">
+                {{ template.updatedAt | date: 'd MMM y' }}
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr>
+              <td colspan="4" class="py-10 text-center text-sm text-slate-500">
+                No hay plantillas para mostrar en esta página.
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <div class="border-t border-slate-100 px-2 py-2">
+        <p-paginator
+          [first]="store.page() * store.size()"
+          [rows]="store.size()"
+          [totalRecords]="store.totalElements()"
+          [rowsPerPageOptions]="[10, 20, 50, 100]"
+          [showCurrentPageReport]="true"
+          currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} plantillas"
+          (onPageChange)="onPageChange($event)"
+        />
+      </div>
+    </div>
+  }
+</section>

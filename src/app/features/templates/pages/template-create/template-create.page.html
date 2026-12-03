@@ -1,0 +1,457 @@
+<section class="mx-auto max-w-5xl px-6 py-10 lg:px-10 lg:py-14">
+  <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p
+        class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-brand-700"
+      >
+        <span class="size-1.5 rounded-full bg-accent-500"></span>
+        Alta de plantilla
+      </p>
+      <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+        Nueva plantilla
+      </h1>
+      <p class="mt-3 max-w-2xl text-slate-600">
+        Define los datos de la plantilla y sube las páginas que servirán de base para tus
+        certificados.
+      </p>
+    </div>
+    <a
+      routerLink="/plantillas"
+      class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="size-4">
+        <path
+          d="m14 6-6 6 6 6"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      Volver al listado
+    </a>
+  </header>
+
+  @if (store.error(); as error) {
+    <div class="mt-6">
+      <p-message severity="error">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="font-semibold">
+              {{
+                store.partial()
+                  ? 'La plantilla se creó, pero faltan páginas'
+                  : 'No pudimos crear la plantilla'
+              }}
+            </p>
+            <p class="mt-1 text-sm">{{ error.message }}</p>
+            @if (store.partial()) {
+              <p class="mt-1 text-sm">
+                La plantilla ya existe en el catálogo. Reintenta la subida: no se volverá a crear.
+              </p>
+            }
+          </div>
+          @if (store.partial()) {
+            <p-button
+              label="Reintentar subida"
+              severity="danger"
+              size="small"
+              [outlined]="true"
+              [loading]="store.busy()"
+              (onClick)="retry()"
+            />
+          }
+        </div>
+      </p-message>
+    </div>
+  }
+
+  @if (store.success()) {
+    @if (store.created(); as template) {
+      <div class="mt-8 rounded-3xl border border-emerald-200 bg-white p-6 shadow-sm sm:p-8">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-start">
+          <span
+            class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="size-6">
+              <path
+                d="m5 12 4 4 10-10"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-2xl font-bold tracking-tight text-slate-950">Plantilla creada</h2>
+            <p class="mt-2 text-slate-600">
+              «{{ template.name }}» ya está en el catálogo y sus páginas se subieron correctamente.
+            </p>
+
+            <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Versión
+                </dt>
+                <dd class="mt-1 text-sm font-medium text-slate-900">
+                  v{{ template.version.versionNumber }} ·
+                  {{ versionStatusLabels[template.version.status] }}
+                </dd>
+              </div>
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Tipo</dt>
+                <dd class="mt-1 text-sm font-medium text-slate-900">
+                  {{ sourceTypeLabels[template.version.sourceType] }}
+                </dd>
+              </div>
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Páginas configuradas
+                </dt>
+                <dd class="mt-1 text-sm font-medium text-slate-900">
+                  {{ template.version.pageCount }}
+                </dd>
+              </div>
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Estado de la plantilla
+                </dt>
+                <dd class="mt-1">
+                  <p-tag
+                    [value]="templateStatusLabels[template.status]"
+                    severity="success"
+                    [rounded]="true"
+                  />
+                </dd>
+              </div>
+            </dl>
+
+            <div class="mt-6">
+              <h3 class="text-sm font-semibold text-slate-800">Páginas subidas</h3>
+              <ul class="mt-3 space-y-2">
+                @for (page of store.uploadedPages(); track page.id) {
+                  <li
+                    class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 px-4 py-3"
+                  >
+                    <div>
+                      <p class="text-sm font-medium text-slate-900">
+                        {{ pageSideLabels[page.side] }} · página {{ page.pageNumber }}
+                      </p>
+                      <p class="mt-0.5 text-xs text-slate-500">
+                        {{ page.sourceFile.originalFilename }} · {{ page.widthPt }} ×
+                        {{ page.heightPt }} pt
+                      </p>
+                    </div>
+                    <p-tag value="Subida" severity="success" [rounded]="true" />
+                  </li>
+                }
+                @for (side of store.confirmedOnlySides(); track side) {
+                  <li
+                    class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 px-4 py-3"
+                  >
+                    <div>
+                      <p class="text-sm font-medium text-slate-900">
+                        {{ pageSideLabels[side] }} · ya registrado en la versión
+                      </p>
+                      <p class="mt-0.5 text-xs text-slate-500">
+                        El backend confirmó la página en un intento anterior.
+                      </p>
+                    </div>
+                    <p-tag value="Subida" severity="success" [rounded]="true" />
+                  </li>
+                }
+              </ul>
+            </div>
+
+            <div class="mt-8 flex flex-wrap items-center gap-3">
+              <p-button label="Ir al listado" severity="primary" (onClick)="goToList()" />
+              <p-button
+                label="Crear otra plantilla"
+                severity="secondary"
+                [text]="true"
+                (onClick)="reset()"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="mt-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+      <p-stepper [value]="store.step()" (valueChange)="onStepChange($event)" [linear]="true">
+        <p-step-list>
+          <p-step [value]="1">Datos</p-step>
+          <p-step [value]="2" [disabled]="!store.step1Valid()">Archivos</p-step>
+        </p-step-list>
+
+        <p-step-panels>
+          <p-step-panel [value]="1">
+            <ng-template #content>
+              <div class="grid gap-5 pt-6 md:grid-cols-2">
+                <div class="flex flex-col gap-2 md:col-span-2">
+                  <label
+                    for="create-name"
+                    class="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  >
+                    Nombre <span class="text-red-500">*</span>
+                  </label>
+                  <input
+                    pInputText
+                    id="create-name"
+                    type="text"
+                    autocomplete="off"
+                    [attr.maxlength]="nameMaxLength"
+                    placeholder="Ej. Diploma de egresados 2024"
+                    [value]="store.name()"
+                    [invalid]="!!store.nameError()"
+                    [attr.aria-describedby]="store.nameError() ? 'create-name-error' : null"
+                    (input)="onNameInput($event)"
+                    (blur)="store.markNameTouched()"
+                  />
+                  <div class="flex items-start justify-between gap-3">
+                    @if (store.nameError(); as message) {
+                      <p id="create-name-error" class="text-sm text-red-600" role="alert">
+                        {{ message }}
+                      </p>
+                    } @else {
+                      <span></span>
+                    }
+                    <span class="shrink-0 text-xs text-slate-400"
+                      >{{ store.name().length }}/{{ nameMaxLength }}</span
+                    >
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-2 md:col-span-2">
+                  <label
+                    for="create-description"
+                    class="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  >
+                    Descripción
+                  </label>
+                  <textarea
+                    pTextarea
+                    id="create-description"
+                    rows="3"
+                    [attr.maxlength]="textMaxLength"
+                    placeholder="Para qué se utilizará esta plantilla"
+                    [value]="store.description()"
+                    [invalid]="!!store.descriptionError()"
+                    [attr.aria-describedby]="
+                      store.descriptionError() ? 'create-description-error' : null
+                    "
+                    (input)="onDescriptionInput($event)"
+                    (blur)="store.markDescriptionTouched()"
+                  ></textarea>
+                  <div class="flex items-start justify-between gap-3">
+                    @if (store.descriptionError(); as message) {
+                      <p id="create-description-error" class="text-sm text-red-600" role="alert">
+                        {{ message }}
+                      </p>
+                    } @else {
+                      <span></span>
+                    }
+                    <span class="shrink-0 text-xs text-slate-400"
+                      >{{ store.description().length }}/{{ textMaxLength }}</span
+                    >
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <label
+                    for="create-source-type"
+                    class="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  >
+                    Tipo de origen <span class="text-red-500">*</span>
+                  </label>
+                  <p-select
+                    inputId="create-source-type"
+                    [options]="sourceTypeOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    [ngModel]="store.sourceType()"
+                    (ngModelChange)="onSourceTypeChange($event)"
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                  <p class="text-xs text-slate-500">
+                    {{
+                      store.isPdf()
+                        ? 'El PDF puede tener una o dos páginas.'
+                        : 'Se admiten imágenes JPG o PNG.'
+                    }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <label
+                    for="create-page-count"
+                    class="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  >
+                    Páginas del certificado <span class="text-red-500">*</span>
+                  </label>
+                  <p-select
+                    inputId="create-page-count"
+                    [options]="pageCountOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    [ngModel]="store.pageCount()"
+                    (ngModelChange)="onPageCountChange($event)"
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                  <p class="text-xs text-slate-500">
+                    {{
+                      store.pageCount() === 2
+                        ? 'Se configurará un anverso y un reverso.'
+                        : 'Solo se configurará el anverso.'
+                    }}
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-2 md:col-span-2">
+                  <label
+                    for="create-change-notes"
+                    class="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  >
+                    Notas de cambio
+                  </label>
+                  <textarea
+                    pTextarea
+                    id="create-change-notes"
+                    rows="2"
+                    [attr.maxlength]="textMaxLength"
+                    placeholder="Opcional: describe qué incluye esta versión"
+                    [value]="store.changeNotes()"
+                    [invalid]="!!store.changeNotesError()"
+                    [attr.aria-describedby]="
+                      store.changeNotesError() ? 'create-change-notes-error' : null
+                    "
+                    (input)="onChangeNotesInput($event)"
+                    (blur)="store.markChangeNotesTouched()"
+                  ></textarea>
+                  <div class="flex items-start justify-between gap-3">
+                    @if (store.changeNotesError(); as message) {
+                      <p id="create-change-notes-error" class="text-sm text-red-600" role="alert">
+                        {{ message }}
+                      </p>
+                    } @else {
+                      <span></span>
+                    }
+                    <span class="shrink-0 text-xs text-slate-400"
+                      >{{ store.changeNotes().length }}/{{ textMaxLength }}</span
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-8 flex justify-end border-t border-slate-100 pt-5">
+                <p-button label="Continuar" severity="primary" (onClick)="store.goToStep(2)" />
+              </div>
+            </ng-template>
+          </p-step-panel>
+
+          <p-step-panel [value]="2">
+            <ng-template #content>
+              <div class="space-y-6 pt-6">
+                <div
+                  class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600"
+                >
+                  <span class="font-medium text-slate-800">{{ store.name().trim() }}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{{ sourceTypeLabels[store.sourceType()] }}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{{ store.pageCount() === 2 ? 'Anverso y reverso' : 'Solo anverso' }}</span>
+                </div>
+
+                @if (store.isPdf()) {
+                  <app-template-file-field
+                    label="Archivo PDF"
+                    hint="Una o dos páginas · máximo 10 MB"
+                    accept="application/pdf"
+                    [file]="store.frontFile()"
+                    [previewUrl]="store.frontPreviewUrl()"
+                    [error]="store.frontFileError()"
+                    [disabled]="store.busy()"
+                    [locked]="store.isSideUploaded('FRONT')"
+                    (fileSelected)="onFileSelected('FRONT', $event)"
+                    (remove)="onRemoveFile('FRONT')"
+                  />
+                  @if (store.pageCount() === 2) {
+                    <p
+                      class="rounded-2xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-brand-900"
+                    >
+                      Se usará la página 1 del PDF para el anverso y la página 2 para el reverso. Si
+                      el archivo solo tiene una página, el reverso no se podrá subir.
+                    </p>
+                  }
+                } @else {
+                  <app-template-file-field
+                    label="Anverso"
+                    hint="Imagen JPG o PNG · máximo 10 MB"
+                    [accept]="acceptedMimeTypes()"
+                    [file]="store.frontFile()"
+                    [previewUrl]="store.frontPreviewUrl()"
+                    [error]="store.frontFileError()"
+                    [disabled]="store.busy()"
+                    [locked]="store.isSideUploaded('FRONT')"
+                    (fileSelected)="onFileSelected('FRONT', $event)"
+                    (remove)="onRemoveFile('FRONT')"
+                  />
+                  @if (store.pageCount() === 2) {
+                    <app-template-file-field
+                      label="Reverso"
+                      hint="Imagen JPG o PNG · máximo 10 MB"
+                      [accept]="acceptedMimeTypes()"
+                      [file]="store.backFile()"
+                      [previewUrl]="store.backPreviewUrl()"
+                      [error]="store.backFileError()"
+                      [disabled]="store.busy()"
+                      [locked]="store.isSideUploaded('BACK')"
+                      (fileSelected)="onFileSelected('BACK', $event)"
+                      (remove)="onRemoveFile('BACK')"
+                    />
+                  }
+                }
+
+                @if (store.progressLabel(); as progress) {
+                  <p class="flex items-center gap-2 text-sm text-slate-600" aria-live="polite">
+                    <span class="size-2 animate-pulse rounded-full bg-brand-500"></span>
+                    {{ progress }}
+                  </p>
+                }
+
+                <div
+                  class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5"
+                >
+                  <p-button
+                    label="Atrás"
+                    severity="secondary"
+                    [text]="true"
+                    [disabled]="store.busy() || store.partial()"
+                    (onClick)="store.goToStep(1)"
+                  />
+                  @if (store.partial()) {
+                    <p-button
+                      label="Reintentar subida"
+                      severity="primary"
+                      [loading]="store.busy()"
+                      (onClick)="retry()"
+                    />
+                  } @else {
+                    <p-button
+                      label="Crear plantilla"
+                      severity="primary"
+                      [loading]="store.busy()"
+                      [disabled]="!store.canSubmit()"
+                      (onClick)="submit()"
+                    />
+                  }
+                </div>
+              </div>
+            </ng-template>
+          </p-step-panel>
+        </p-step-panels>
+      </p-stepper>
+    </div>
+  }
+</section>

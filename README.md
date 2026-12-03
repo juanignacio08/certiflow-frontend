@@ -35,6 +35,8 @@ El usuario debe poder:
 
 La interfaz debe facilitar la comprensión del proceso, evitando que el usuario necesite conocimientos técnicos sobre coordenadas o procesamiento de documentos.
 
+El alta se realiza en `/plantillas/nueva` con un asistente de dos pasos: datos de la plantilla y archivos de cada página. Al confirmar, el frontend crea la plantilla con `POST /templates` y sube las páginas a la versión en borrador con `POST /templates/{versionId}/pages`. Si la subida falla después de crear la plantilla, la interfaz conserva el identificador de la versión y ofrece reintentar sin volver a crearla.
+
 ### 3.2. Importación y visualización de Excel
 
 El usuario debe poder cargar un archivo Excel con los datos de los participantes.
@@ -213,6 +215,14 @@ No simular persistencia definitiva mediante datos locales.
 No implementar en el frontend lógica que corresponda exclusivamente al backend, como la generación definitiva de certificados PDF, códigos QR o validaciones de autenticidad.
 
 El frontend puede realizar validaciones preliminares para mejorar la experiencia del usuario, pero el backend siempre será responsable de las validaciones definitivas.
+
+### 6.1. Configuración actual del frontend
+
+- URL base de la API: `http://localhost:8080/certiflow/api/v1` (incluye el `context-path` del backend).
+- Se define en `src/environments/environment.ts` y `src/environments/environment.development.ts`. `ng serve` usa el archivo de desarrollo mediante `fileReplacements` de `angular.json`; `ng build` usa el archivo base.
+- Las peticiones se realizan con `HttpClient` y un interceptor que normaliza cualquier error HTTP a `ApiError`, con mensajes en español listos para mostrar.
+- El CORS lo habilita el backend (`CorsConfig.java`) para `http://localhost:4200`; se configura con la propiedad `certiflow.cors.allowed-origins`. Si el frontend corre en otro puerto, hay que actualizarla.
+- Implementado hasta ahora: listado paginado de plantillas (`GET /templates`) en la ruta `/plantillas`, con filtros por nombre y estado, orden y tamaño de página; alta de plantillas (`POST /templates`) y subida de páginas (`POST /templates/{versionId}/pages`, multipart con `file` y `side`) en la ruta `/plantillas/nueva`.
 
 ## 7. Diseño y experiencia de usuario
 

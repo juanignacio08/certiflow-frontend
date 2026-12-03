@@ -1,0 +1,135 @@
+<main
+  class="mx-auto grid max-w-7xl items-center gap-14 px-6 pb-20 pt-10 lg:grid-cols-[1.05fr_0.95fr] lg:px-10 lg:pb-28 lg:pt-16"
+>
+  <section class="max-w-2xl">
+    <p
+      class="mb-5 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-brand-700"
+    >
+      <span class="size-1.5 rounded-full bg-accent-500"></span>
+      Emisiones simples. Validaciones seguras.
+    </p>
+    <h1
+      class="text-4xl font-bold leading-tight tracking-tight text-slate-950 sm:text-5xl lg:text-6xl"
+    >
+      Tus certificados, <span class="text-brand-600">listos para validar.</span>
+    </h1>
+    <p class="mt-6 max-w-xl text-lg leading-8 text-slate-600">
+      Genera certificados digitales en lote, gestiona tus emisiones y permite que cualquiera
+      compruebe su autenticidad con un código QR.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center gap-4">
+      <p-button label="Nueva emisión" severity="primary" />
+      <span class="text-sm text-slate-500"
+        >Plantillas, participantes y certificados en un solo lugar.</span
+      >
+    </div>
+    <div class="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-slate-200 pt-6">
+      <div>
+        <p class="text-2xl font-bold text-slate-900">01</p>
+        <p class="mt-1 text-sm text-slate-500">Carga tu plantilla</p>
+      </div>
+      <div>
+        <p class="text-2xl font-bold text-slate-900">02</p>
+        <p class="mt-1 text-sm text-slate-500">Importa participantes</p>
+      </div>
+      <div>
+        <p class="text-2xl font-bold text-slate-900">03</p>
+        <p class="mt-1 text-sm text-slate-500">Emite y verifica</p>
+      </div>
+    </div>
+  </section>
+
+  <section
+    aria-label="Vista previa de certificado digital"
+    class="relative mx-auto w-full max-w-xl"
+  >
+    <div class="absolute -left-8 top-12 size-32 rounded-full bg-accent-100 blur-3xl"></div>
+    <div class="absolute -right-8 bottom-8 size-40 rounded-full bg-brand-100 blur-3xl"></div>
+    <div
+      class="relative rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl shadow-brand-950/10 sm:p-8"
+    >
+      <div class="mb-5 flex items-center justify-between">
+        <div>
+          <p class="text-sm font-semibold text-slate-900">Vista previa</p>
+          <p class="mt-1 text-xs text-slate-500">Certificado digital · PDF</p>
+        </div>
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full bg-accent-50 px-2.5 py-1 text-xs font-semibold text-accent-700"
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" class="size-3.5">
+            <path
+              d="m5 10 3 3 7-7"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Verificable
+        </span>
+      </div>
+
+      <div
+        class="relative overflow-hidden rounded-2xl border border-brand-100 bg-linear-to-br from-brand-50 via-white to-accent-50 px-6 py-10 text-center sm:px-10 sm:py-14"
+      >
+        <div class="absolute inset-3 rounded-xl border border-brand-100/80"></div>
+        <div class="relative">
+          <span
+            class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-white text-brand-600 shadow-sm"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="size-6">
+              <path
+                d="M12 3 19 6v5c0 4.5-2.9 8.2-7 10-4.1-1.8-7-5.5-7-10V6l7-3Z"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+              <path
+                d="m9 12 2 2 4-4"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <p class="mt-6 text-xs font-bold uppercase tracking-[0.24em] text-brand-700">
+            Certificado de participación
+          </p>
+          <p class="mt-4 text-sm text-slate-500">Se otorga el presente certificado a</p>
+          <p class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+            Nombre del participante
+          </p>
+          <div class="mx-auto my-5 h-px w-24 bg-accent-400"></div>
+          <p class="mx-auto max-w-xs text-sm leading-6 text-slate-600">
+            Por completar satisfactoriamente el programa de formación.
+          </p>
+          <div class="mt-8 flex items-end justify-between text-left">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Código de verificación</p>
+              <p class="mt-1 font-mono text-xs font-semibold tracking-wider text-brand-700">
+                CF-2026-08F2A1
+              </p>
+            </div>
+            <div
+              class="grid size-12 grid-cols-3 gap-0.5 rounded-md border border-slate-200 bg-white p-1.5"
+              aria-label="Código QR de ejemplo"
+            >
+              <span class="rounded-sm bg-brand-950"></span><span class="rounded-sm bg-white"></span
+              ><span class="rounded-sm bg-brand-950"></span>
+              <span class="rounded-sm bg-white"></span><span class="rounded-sm bg-brand-950"></span
+              ><span class="rounded-sm bg-brand-950"></span>
+              <span class="rounded-sm bg-brand-950"></span
+              ><span class="rounded-sm bg-brand-950"></span
+              ><span class="rounded-sm bg-white"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-5 flex items-center justify-between text-xs text-slate-500">
+        <span>Diseño adaptable a tu plantilla</span>
+        <span class="font-medium text-accent-700">Autenticidad verificable</span>
+      </div>
+    </div>
+  </section>
+</main>
